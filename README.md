@@ -1,22 +1,7 @@
 # 組織構造ゲーム(仮題)
 
-会社の組織の形を変えて、仕事が期限内に終わるようにするシミュレーションゲームです。今は仕様を作っている段階で、ゲーム本体はまだありません。
+社員4人の会社を、16週間で育てるゲームです。注文は 見積→制作→検査 の順に流れます。人を動かし、部署を作り、部署長を選び、毎週カードを1枚えらんで、期限切れで信用がなくなる前に会社を大きくします。スマホで遊べます。
 
-## 文書の目次
-
-| 文書 | 中身 |
-|---|---|
-| [docs/仕様書.md](docs/仕様書.md) | ★今の仕様(最小版)。まずこれを読む |
-| [docs/決定ログ.md](docs/決定ログ.md) | 決めたことと理由 |
-| [docs/出典と権利の台帳.md](docs/出典と権利の台帳.md) | 外から来た考え方・素材の記録 |
-| [docs/ボットの回し方.md](docs/ボットの回し方.md) | ボット(自動で遊ぶ)と測定の手順 |
-| [docs/測定結果.md](docs/測定結果.md) | 最新の測定の表と、数字の調整でわかったこと |
-| [docs/あとで足す案.md](docs/あとで足す案.md) | 元の全体仕様書。全部【案】で、あとで足す候補 |
-| [CLAUDE.md](CLAUDE.md) | AIへの指示 |
-
-## ゲームを開く・動かす
-
-- **公開リンク**(GitHub Pages を有効にしたあと):`https://karakara122.github.io/organizational-structure-game/`
-- AI向けのコマンド:`npm ci`(最初の1回)/ `npm test`(自動テスト)/ `npm run build`(ビルド)/ `npm run dev`(開発用の画面)
-- 計算の部分は画面と分けて作ります(`src/` の中で、画面のファイルと計算のファイルを別にします)。
-- 計算の部分は `src/sim/` にあります(画面なしで動き、`npm test` で確かめられます)。調整できる数字は `src/sim/params.ts` の1か所だけです(仕様書 6-3 の「つまみの表」と同じもの)。
+- **遊ぶ**:https://karakara122.github.io/organizational-structure-game/
+- 仕様:[docs/仕様書.md](docs/仕様書.md)/決めたこと:[docs/決定ログ.md](docs/決定ログ.md)/AIへの指示:[CLAUDE.md](CLAUDE.md)
+- コマンド:`npm ci` / `npm test` / `npm run build` / `npm run dev` / `npm run measure`
