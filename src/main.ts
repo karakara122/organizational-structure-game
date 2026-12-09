@@ -49,7 +49,7 @@ document.head.appendChild(style);
 
 const saved = load<{ format: number; world: World }>(SAVE_KEY);
 let world: World | null = saved && saved.format === FORMAT && saved.world && !saved.world.over ? saved.world : null;
-const ui: UiState = { screen: "title", speed: "pause", picked: [], sheet: null, confirm: null, best: load<Best>(BEST_KEY), hasSave: world !== null };
+const ui: UiState = { screen: "title", speed: "pause", picked: [], sheet: null, confirm: null, best: load<Best>(BEST_KEY), hasSave: world !== null, moved: null };
 let newBest = false;
 
 app.innerHTML = `<div id="hdr"></div><div id="main"></div><div id="sheet"></div><div id="modal"></div><div class="toasts" id="toasts"></div>`;
@@ -295,6 +295,11 @@ function handle(t: HTMLElement): void {
     ui.picked = ui.picked.includes(id) ? ui.picked.filter((x) => x !== id) : [...ui.picked, id];
     return;
   }
+  const mt = t.closest<HTMLElement>("[data-moveto]");
+  if (mt && ui.picked.length > 0) {
+    moveTo(Number(mt.dataset.moveto));
+    return;
+  }
   const deptBtn = t.closest<HTMLElement>("[data-dept]");
   if (deptBtn && ui.picked.length === 0) {
     ui.sheet = { kind: "dept", id: Number(deptBtn.dataset.dept) };
@@ -323,6 +328,7 @@ function staffNewDept(w: World, parentId: number, id: number, step: Step | null)
   return `「${d.name}」を作り、${movers.length}人を移しました${cand ? `(部署長: ${cand.name})` : ""}`;
 }
 
+let movedTimer: number | undefined;
 function moveTo(deptId: number): void {
   if (!world) return;
   const movers = ui.picked.filter((id) => getStaff(world!, id).deptId !== deptId);
@@ -332,8 +338,14 @@ function moveTo(deptId: number): void {
   }
   for (const id of movers) moveStaff(world, id, deptId);
   const d = world.depts.find((x) => x.id === deptId)!;
-  toast(`${movers.length === 1 ? getStaff(world, movers[0]!).name : `${movers.length}人`} → ${d.name}`);
+  toast(`✅ ${movers.length === 1 ? getStaff(world, movers[0]!).name : `${movers.length}人`} を ${d.name} に移しました`, "good");
   ui.picked = [];
+  ui.moved = { ids: movers, dept: deptId };
+  window.clearTimeout(movedTimer);
+  movedTimer = window.setTimeout(() => {
+    ui.moved = null;
+    draw();
+  }, 2600);
   persist();
 }
 

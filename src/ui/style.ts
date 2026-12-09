@@ -38,6 +38,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.sm{padding:5px 9px;font-size:13px}
 .tree{padding:4px 10px}
 .dept{background:var(--card);border:2px solid var(--line);border-radius:14px;margin:8px 0;padding:8px 9px;position:relative}
+.dept{cursor:pointer}
+.moveto{display:block;width:100%;margin:0 0 6px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;padding:9px;font-size:15px}
+.dept.flash{animation:flash 1.2s ease-out 2}
+@keyframes flash{0%{background:#dff3e6;border-color:var(--good)}100%{background:#fff}}
+.av.moved{animation:mv .6s ease-in-out 4}
+@keyframes mv{50%{transform:scale(1.25);box-shadow:0 0 0 4px rgba(46,158,91,.5)}}
 .dept.target{border-color:var(--accent);border-style:dashed;background:#f3f7ff}
 .dept.warn{border-color:#f0b4b4}
 .kids{margin-left:14px;padding-left:8px;border-left:2px solid #d6d0c3}
@@ -58,7 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .legend{font-size:11.5px;color:var(--sub);padding:2px 12px 0;display:flex;gap:10px;flex-wrap:wrap}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 .foot{display:flex;gap:8px;justify-content:center;padding:16px;flex-wrap:wrap}
-.toasts{position:fixed;left:0;right:0;bottom:18px;z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+.toasts{position:fixed;left:0;right:0;top:64px;z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
 .toast{background:rgba(35,38,43,.9);color:#fff;border-radius:18px;padding:5px 12px;font-size:13px;font-weight:700;animation:tin .25s ease-out, tout .4s ease-in 1.8s forwards}
 .toast.late{background:rgba(214,69,69,.95)}.toast.good{background:rgba(46,158,91,.95)}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}}

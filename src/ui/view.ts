@@ -35,6 +35,8 @@ export interface UiState {
   confirm: null | "restart";
   best: Best | null;
   hasSave: boolean;
+  /** 直前に異動した人と部署(しばらく光らせる) */
+  moved: { ids: number[]; dept: number } | null;
 }
 
 export interface Best {
@@ -62,7 +64,8 @@ function avatar(w: World, s: Staff, ui: UiState, boss = false): string {
   const st = bestStep(s);
   const ramp = w.day < s.rampUntil && !w.mods.noRamp;
   const on = ui.picked.includes(s.id);
-  return `<button class="av${boss ? " boss" : ""}${ramp ? " ramp" : ""}${on ? " on" : ""}" style="--c:${STEP_COLOR[st]}" data-staff="${s.id}" aria-label="${esc(s.name)}">${boss ? '<span class="cr">👑</span>' : ""}${esc(s.name[0]!)}<span class="lv">${s.skills[st]}</span></button>`;
+  const moved = ui.moved?.ids.includes(s.id) ?? false;
+  return `<button class="av${moved ? " moved" : ""}${boss ? " boss" : ""}${ramp ? " ramp" : ""}${on ? " on" : ""}" style="--c:${STEP_COLOR[st]}" data-staff="${s.id}" aria-label="${esc(s.name)}">${boss ? '<span class="cr">👑</span>' : ""}${esc(s.name[0]!)}<span class="lv">${s.skills[st]}</span></button>`;
 }
 
 export function rankOf(cleared: boolean, revenue: number): string {
@@ -101,7 +104,9 @@ function deptCard(w: World, d: Dept, ui: UiState, eff: Map<number, number>, own:
         ? `<span class="empty">部署長なし</span>`
         : "";
   const kids = children(w, d.id);
-  return `<div class="dept${target ? " target" : ""}${status.includes("bad") ? " warn" : ""}" data-drop="${d.id}">
+  const flash = ui.moved?.dept === d.id;
+  return `<div class="dept${target ? " target" : ""}${flash ? " flash" : ""}${status.includes("bad") ? " warn" : ""}" data-drop="${d.id}">
+    ${target ? `<button class="moveto" data-moveto="${d.id}">⬇ ここへ移す</button>` : ""}
     <div class="dh"><button class="name" data-dept="${d.id}">${esc(d.name)}</button>${chips}${helps}<span class="meta">部下 ${subs}/${capN}人</span></div>
     ${status ? `<div style="margin-top:4px">${status}</div>` : ""}
     <div class="people">${bossHtml}${ppl.map((s) => avatar(w, s, ui)).join("")}</div>
@@ -162,7 +167,7 @@ export function hint(w: World, eff: Map<number, number>, own: Map<number, number
     return `客からの差し戻しが${w.stats.returns}件。工程(上の 見積・制作・検査)をタップして<b>承認</b>をつけると、ミスを早く見つけられます。`;
   const late = w.jobs.filter((j) => !j.late && j.deadlineDay - w.day <= 2).length;
   if (late > 0) return `期限が近い注文が${late}件(黄色の点)。期限を過ぎると信用❤️が減ります。`;
-  return "人の丸をタップして選び、移したい部署をタップすると異動できます。部署名をタップすると、部署長や受け持ちを変えられます。";
+  return "人の丸をタップして選び、移したい部署の「ここへ移す」をタップすると異動できます。部署名をタップすると、部署長や受け持ちを変えられます。";
 }
 
 export function header(w: World, ui: UiState): string {
@@ -183,7 +188,7 @@ export function main(w: World, ui: UiState): string {
     const ps = ui.picked.map((id) => getStaff(w, id));
     const one = ps.length === 1 ? ps[0]! : null;
     const headD = one ? isHeadOf(w, one) : undefined;
-    sel = `<div class="sel"><div>${one ? `<b>${esc(one.name)}</b>${headD ? `(${esc(headD.name)}の部署長)` : ""}<br><span style="font-size:12px">${skillText(one)}</span>` : `<b>${ps.length}人</b>を選択中`}<br><span style="font-size:12px">→ 移したい部署をタップ</span></div>
+    sel = `<div class="sel"><div>${one ? `<b>${esc(one.name)}</b>${headD ? `(${esc(headD.name)}の部署長)` : ""}<br><span style="font-size:12px">${skillText(one)}</span>` : `<b>${ps.length}人</b>を選択中`}<br><span style="font-size:12px">${w.depts.length > 1 ? "→ 移したい部署の「ここへ移す」をタップ" : "→ 移せる部署がまだありません。部署名「本社」をタップして、先に部署を作りましょう"}</span></div>
     <div class="btns">${one && !headD && one.deptId !== root.id ? `<button class="btn sm" data-act="make-head">部署長にする</button>` : ""}<button class="btn sm" data-act="unpick">やめる</button></div></div>`;
   } else {
     sel = `<div class="hint">💡 ${hint(w, effect, own)}</div>`;
@@ -242,7 +247,7 @@ export function helpHtml(): string {
   <b>目的</b>: 社員4人の会社を${TUNING.weeks}週間つぶさずに育て、売上💰を増やす。<br>
   <b>注文</b>は 見積→制作→検査 の順に進みます。期限を過ぎると<b>信用❤️</b>が1つ減り、0になると終わり。遅れゼロの週は❤️が1つ戻ります。<br>
   <b>毎週</b>、カードを1枚えらびます(入社・仕組み・研修)。注文はだんだん増え、急ぎ・大口の注文も来ます。<br>
-  <b>異動</b>: 人の丸をタップ → 移したい部署をタップ。慣れるまで数日、能率が下がります(半透明)。<br>
+  <b>異動</b>: 人の丸をタップ → 移したい部署の「ここへ移す」をタップ。慣れるまで数日、能率が下がります(半透明)。<br>
   <b>部署長</b>: 部下が多すぎると管理が追いつかず、部署全体の能率が落ちます。目安は「部下 ○/○人」。部署を分けて、部署長に任せましょう。<br>
   <b>承認</b>: 工程をタップして設定。ミスを早く見つけられますが、承認する人の時間を使います。<br>
   色は得意な工程(<span style="color:var(--sales)">見積</span>・<span style="color:var(--make)">制作</span>・<span style="color:var(--check)">検査</span>)、数字はその能力(3がふつう)。</div>`;
