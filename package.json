@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "measure": "tsx scripts/measure.ts"
+    "measure": "tsx scripts/play.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15",
